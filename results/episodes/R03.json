@@ -1,0 +1,10 @@
+{
+  "proposal_sha256": "75053e359ee34895d689cfe65ac419771869e0a6317a6468154e2a325c3ef482",
+  "decision": "block",
+  "test": [
+    4,
+    6,
+    -1
+  ],
+  "rtl": "// Repair: keep the full signed step two records back (jumps stored as zero),\n// plus a 2-bit tag of the step three records back. Triad predictions use the\n// stored signed step, so a backward field keeps its own direction instead of\n// borrowing prior's sign.\nmodule policy(input [5:0] hist, input [3:0] step, input [3:0] prior,\n              input match, input pending, output [5:0] next_hist, output [3:0] ahead);\n    wire [3:0] lag2 = hist[3:0];          // signed step two demands back, 0 = none\n    wire [1:0] tag3 = hist[5:4];          // bits 2,0 of step three demands back\n    wire s8 = step == 4'd8;\n    wire p8 = prior == 4'd8;\n    wire two = step == lag2;              // period-two (or one) evidence\n    wire hm = tag3 == {step[2], step[0]};   // period-three tag match\n    wire hp = tag3 == {prior[2], prior[0]}; // period-two tag match\n    wire use_prior = two && !p8 && (hp || !hm);\n    wire use_lag2 = hm && !s8 && !(two && hp);\n    assign next_hist = {lag2[2], lag2[0], p8 ? 4'd0 : prior};\n    assign ahead = ({4{use_prior}} & prior) | ({4{use_lag2}} & lag2);\nendmodule\n"
+}

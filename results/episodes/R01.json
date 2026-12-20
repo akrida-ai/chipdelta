@@ -1,0 +1,10 @@
+{
+  "proposal_sha256": "75053e359ee34895d689cfe65ac419771869e0a6317a6468154e2a325c3ef482",
+  "decision": "block",
+  "test": [
+    5,
+    4,
+    -1
+  ],
+  "rtl": "// Acquire period three on a forward observation, confirm using the hit\n// feedback, then follow the full signed lag-two distance in both directions.\n// A backwards distance, a jump, or a recurring pair rearms acquisition.\nmodule policy(input [5:0] hist, input [3:0] step, input [3:0] prior,\n              input match, input pending, output [5:0] next_hist, output [3:0] ahead);\n    wire [3:0] lag = hist[3:0];\n    wire same = step[2:0] == lag[2:0];\n    wire prior_valid = |prior[2:0];\n    wire locked = hist[4] && match;\n    wire trial = hist[5] && !same && !step[3] && !lag[3];\n    wire three = locked || (prior_valid && trial);\n    wire two = prior_valid && same && !locked;\n    assign next_hist = {lag[3] || same || (hist[5] && !hist[4]),three,prior};\n    assign ahead = ({4{three}} & lag) | ({4{two}} & prior);\nendmodule\n"
+}

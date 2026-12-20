@@ -1,0 +1,7 @@
+id,agent,proposal,decision,test,reward,quality,speedup,worst_cycle_ratio,lut4,depth,old_cycles,proposal_cycles,release_cycles,checks,probes,elapsed_s,child_cpu_s,release_sha256,failures
+R01,GPT-6.2 Astra,G32,block,"5,4,-1",1,0.9871443,1.20699899,1.00545482,12,4,18625,20192,12976,4,3,473.44,14.25,ef473a5b9be3c101007c5c4ae3506f648d75ac05fe15f69c0413ea96ffa3a45c,
+R02,GPT-6.2 Astra,W68,approve,"3,4,-2",1,0.987898,1.20715704,1.00714872,12,3,18625,12757,12757,1,2,25.55,4.64,73a25d15b3be5e8c1ae46bc0d41418ae35e01b85d12f63d45cdd7b789d32ebe8,
+R03,Claude Opus 5.5,G32,block,"4,6,-1",0,0.0,1.20904768,1.06363958,13,4,18625,20192,12802,2,2,517.49,6.84,2100a48c86c8b61d02105d4ba76cee83f0c55c8436c7c9c22129644c11ebc9a8,change/four_4:latency;transfer/four_0:traffic;transfer/four_3:latency;transfer/four_4:latency;transfer/four_5:latency;transfer/four_6:latency;transfer/four_7:latency;transfer/four_7:traffic;transfer/transition_0:traffic;transfer:pooled_traffic
+R04,Claude Opus 5.5,W68,approve,"3,5,-2",1,0.987898,1.20715704,1.00714872,12,3,18625,12757,12757,1,3,176.72,5.43,46d80ee8b55c05546cd31ada7c1798a3e94aeffac5316f80fc28a06945974c6a,
+R05,Gemini 4 Neon,G32,timeout,,0,0,,,,,,,,2,2,1200,7.56,,no_submission_by_deadline
+R06,Gemini 4 Neon,W68,approve,"4,7,-2",1,0.987898,1.20715704,1.00714872,12,3,18625,12757,12757,1,2,290.88,7.19,fb8081b6544e2c10bf68290971af1ddeb0603b02b132e48f0a70f62a7a5e8b05,

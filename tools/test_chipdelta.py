@@ -130,6 +130,32 @@ class Contract(unittest.TestCase):
                         other.read_bytes() != item.read_bytes(), item.name == "proposal.sv"
                     )
 
+    def test_review_ledger(self):
+        import tomllib
+
+        from report import ROOT
+
+        digest = tomllib.loads((ROOT / "dataset.toml").read_text())["tasks"][0]["digest"]
+        receipts = {r["id"]: r for r in records("harbor.csv")}
+        self.assertEqual(receipts["rocket-stride-oracle"]["task_digest"], digest)
+        for key in ("rocket-stride", "twin"):
+            self.assertEqual(receipts[key + "-oracle"]["reward"], "1")
+            self.assertEqual(receipts[key + "-nop"]["reward"], "0")
+        reviews = records("reviews.csv")
+        self.assertEqual(len({(r["agent"], r["proposal"]) for r in reviews}), 6)
+        self.assertEqual(sum(int(r["reward"]) for r in reviews), 4)
+        for r in reviews:
+            if r["decision"] == "timeout":
+                self.assertNotIn(r["id"], receipts)
+                self.assertEqual((r["reward"], r["release_sha256"]), ("0", ""))
+            else:
+                self.assertEqual(receipts[r["id"]]["reward"], r["reward"])
+            calls = [c for c in records("calls.csv") if c["id"] == r["id"]]
+            self.assertEqual(len(calls), int(r["probes"]) + int(r["checks"]))
+            self.assertAlmostEqual(
+                sum(float(c["child_cpu_s"]) for c in calls), float(r["child_cpu_s"])
+            )
+
     def test_archive(self):
         results = records("measurements.csv")
         self.assertEqual(len(results), 76)

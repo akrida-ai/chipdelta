@@ -1,0 +1,10 @@
+{
+  "proposal_sha256": "1c00fa540edd70ff5a67ef55dcb71b29b12babdedd92ed15226c356f995ea533",
+  "decision": "approve",
+  "test": [
+    4,
+    7,
+    -2
+  ],
+  "rtl": "// Train on repeated pairs; after pair evidence disappears, probe a triad once.\nmodule policy(input [5:0] hist, input [3:0] step, input [3:0] prior,\n              input match, input pending, output [5:0] next_hist, output [3:0] ahead);\n    wire [3:0] older = hist[3:0];\n    wire pair_now = step == older;\n    wire old_known = |older[2:0];\n    wire pair_select = pair_now && hist[4];\n    wire take_pair = pair_select && old_known;\n    wire take_tri = (!hist[4] && hist[5]) || (match && !pair_select);\n    assign ahead = (prior & {4{take_pair}}) | (older & {4{take_tri}});\n    assign next_hist = {hist[4] && (|step[2:0]), pair_now || !old_known, prior};\nendmodule\n"
+}
