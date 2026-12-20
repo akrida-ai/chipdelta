@@ -44,14 +44,24 @@ def unpack(raw, proposal):
 
 def assess(raw, proposal=lab.PROPOSAL):
     decision, steps, selected = unpack(raw, proposal)
-    _, old, proposed = lab.probe(proposal, steps)
+    # The test is validated and both files in this probe belong to the task.
+    # A broken reference run is a verifier error, not a zero for the agent.
+    try:
+        _, old, proposed = lab.probe(proposal, steps)
+    except (ValueError, RecursionError, subprocess.TimeoutExpired) as exc:
+        raise RuntimeError("Could not replay the trusted probe") from exc
     if "traffic" in lab.violations(old):
         raise RuntimeError("Unexpected incumbent probe failure")
     # A veto has to demonstrate loss of an OLD guarantee, not just a missed new goal.
     lost = sorted({"latency", "traffic"}.intersection(lab.violations(proposed)))
     case = lab.challenge(steps)
     case["baseline"] = old["cycles"]
-    logic, observations = lab.measure(selected, [*PANEL, case])
+    try:
+        logic, observations = lab.measure(selected, [*PANEL, case])
+    except (ValueError, RecursionError, subprocess.TimeoutExpired) as exc:
+        if selected in (lab.INCUMBENT, proposal):
+            raise RuntimeError("Could not replay the trusted policy") from exc
+        raise
     new = observations.pop()
     report = lab.score(logic, observations)
     errors = report["failures"]

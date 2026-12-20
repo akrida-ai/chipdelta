@@ -118,6 +118,13 @@ def expand(module):
     return arr, len(drivers), max(d for _, d in bits)
 
 
+def parse_output(word):
+    # Icarus can print an unknown nibble as '0X0'; int alone would read it as zero.
+    if not re.fullmatch(r"[0-9a-fA-F]{3}", word):
+        raise ValueError("Unknown or malformed simulation output: " + word[:12])
+    return int(word, 16)
+
+
 def synth(policy, work):
     if sys.byteorder != "little":
         raise RuntimeError("Little endian host required")
@@ -138,7 +145,7 @@ def synth(policy, work):
     if len(text) < N:
         raise ValueError("Incomplete enumeration")
     for i, s in enumerate(text[:N]):
-        if int(s, 16) != tab[i]:
+        if parse_output(s) != tab[i]:
             raise ValueError("Simulation vs mapped logic mismatch at input " + str(i))
     data = tab.tobytes()
     (work / "table.bin").write_bytes(data)

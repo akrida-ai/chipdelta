@@ -9,7 +9,23 @@ TASK = ROOT / "tasks/rocket-stride"
 
 
 def build(dest):
-    shutil.copytree(TASK, dest, ignore=shutil.ignore_patterns("__pycache__"))
+    if dest.resolve().is_relative_to(TASK.resolve()):
+        raise ValueError("Build outside the source task")
+
+    def exclude(folder, names):
+        if Path(folder) == TASK / "environment/app":
+            return set(names) - {
+                "lab.py",
+                "logic.py",
+                "workloads.py",
+                "visible.json",
+                "firmware.hex",
+                "incumbent.sv",
+                "proposal.sv",
+            }
+        return {n for n in names if n.startswith(".") or n == "__pycache__"}
+
+    shutil.copytree(TASK, dest, ignore=exclude)
     shutil.copyfile(ROOT / "results/policies/W68.sv", dest / "environment/app/proposal.sv")
     (dest / "solution/repair.sv").unlink()
     (dest / "solution/solve.sh").write_text("""#!/bin/bash

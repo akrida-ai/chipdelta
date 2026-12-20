@@ -5,7 +5,7 @@ PY := python3 -B
 export PYTHONDONTWRITEBYTECODE := 1
 DOCKER := docker run --rm --platform linux/amd64 --network none --user solver
 
-.PHONY: report test lint image demo replay build replay-host
+.PHONY: report test lint image demo replay build replay-host firmware
 report:
 	$(PY) tools/report.py
 
@@ -36,3 +36,11 @@ build: .build/cpu/system
 
 replay-host: build
 	$(PY) tools/report.py --rtl
+
+firmware:
+	mkdir -p .build
+	riscv64-unknown-elf-gcc -O2 -march=rv64im_zicsr -mabi=lp64 -mcmodel=medany \
+	  -fno-pic -ffreestanding -nostdlib -Wl,-Ttext=0x80000000,--no-relax,--entry=_start \
+	  $(ENV)/src/walk.c -o .build/walk.elf
+	riscv64-unknown-elf-objcopy -O binary -j .text .build/walk.elf .build/fw.bin
+	$(PY) -c 'from pathlib import Path;print(Path(".build/fw.bin").read_bytes().hex())' | cmp - $(ENV)/app/firmware.hex

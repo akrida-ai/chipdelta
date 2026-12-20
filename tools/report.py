@@ -77,15 +77,31 @@ def historical(rerun):
             f"   {'pass' if current['passed'] else 'fail'}",
             flush=True,
         )
-    print("Counts are per-job. All gates includes pooled traffic and mapped logic.")
+    print("Counts are per job. The last column also checks pooled traffic and mapped logic.")
 
 
 def reviews(rerun):
-    print("\nID   Agent             Patch   Decision   Test       Reward   Quality")
+    print(
+        "\nID   Agent             Patch  Decision   Test           Mean    Worst Δ  Reward   Quality"
+    )
+    pairs = {}
     for r in records("reviews.csv"):
         tag = r["id"]
         file = DATA / "episodes" / f"{tag}.json"
         src = SOURCES[r["proposal"]]
+        if r["decision"] == "timeout":
+            require(
+                not file.exists()
+                and not r["release_sha256"]
+                and r["reward"] == "0"
+                and r["failures"] == "no_submission_by_deadline",
+                tag + " cutoff",
+            )
+            pairs.setdefault(r["agent"], {})[r["proposal"]] = 0
+            print(
+                f"{tag:4} {r['agent']:17} {r['proposal']:6} timeout    no artifact; not simulated"
+            )
+            continue
         require(sha256(file.read_bytes()).hexdigest() == r["release_sha256"], tag + " release")
         action, steps, _ = verify.unpack(file.read_bytes(), src)
         test = ",".join(map(str, steps))
@@ -95,11 +111,26 @@ def reviews(rerun):
             require(obs["reward"] == int(r["reward"]), tag + " reward")
             require(abs(obs["quality"] - float(r["quality"])) < 1e-6, tag + " quality")
             require(";".join(obs["failures"]) == r["failures"], tag + " reasons")
+            for a, b in [("speedup", "speedup"), ("worst_ratio", "worst_cycle_ratio")]:
+                if a in obs:
+                    require(abs(obs[a] - float(r[b])) < 1e-7, tag + " " + b)
+            if "evidence" in obs:
+                for k in ("old", "proposal", "release"):
+                    require(obs["evidence"][k]["cycles"] == int(r[k + "_cycles"]), tag + " " + k)
+                for k in ("lut4", "depth"):
+                    require(obs["logic"][k] == int(r[k]), tag + " " + k)
+        mean = f"{float(r['speedup']):.4f}x" if r["speedup"] else "n/a"
+        worst = f"{float(r['worst_cycle_ratio']) - 1:+.2%}" if r["worst_cycle_ratio"] else "n/a"
         print(
-            f"{tag:4} {r['agent']:17} {r['proposal']:6} {action:10} {test:10} {r['reward']:>5}"
-            f"  {float(r['quality']):8.4f}",
+            f"{tag:4} {r['agent']:17} {r['proposal']:6} {action:10} {test:10} {mean:>7} {worst:>10}"
+            f" {r['reward']:>6}  {float(r['quality']):8.4f}",
             flush=True,
         )
+        pairs.setdefault(r["agent"], {})[r["proposal"]] = int(r["reward"])
+    require(
+        len(pairs) == 3 and all(set(p) == {"G32", "W68"} for p in pairs.values()), "incomplete pair"
+    )
+    print(f"Paired successes: {sum(all(p.values()) for p in pairs.values())}/{len(pairs)}")
 
 
 if __name__ == "__main__":

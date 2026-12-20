@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && useradd -m -u 1000 -s /bin/bash solver && install -d -o solver -g solver /app
 COPY --from=cpu /build/system /app/system
-COPY app/ /app/
+COPY app/lab.py app/logic.py app/workloads.py app/visible.json app/firmware.hex app/incumbent.sv app/proposal.sv /app/
+RUN chown solver:solver /app
 ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app

@@ -8,3 +8,7 @@ __pycache__/
 jobs/
 trials/
 .ruff_cache/
+tasks/*/environment/app/release.json
+tasks/*/environment/app/usage.jsonl
+tasks/*/environment/app/repair.sv
+tasks/*/environment/app/system

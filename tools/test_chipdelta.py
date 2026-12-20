@@ -68,6 +68,28 @@ class Contract(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify.unique([("rtl", "X"), ("rtl", "Y")])
 
+    def test_undefined_simulation_bits_are_not_zero(self):
+        self.assertEqual(lab.logic.parse_output("0F0"), 240)
+        for invalid in ["0X0", "0x0", "zz3", "1234"]:
+            with self.assertRaises(ValueError):
+                lab.logic.parse_output(invalid)
+
+    def test_trusted_replay_failure_is_not_a_contestant_zero(self):
+        from subprocess import TimeoutExpired
+
+        raw = json.dumps(lab.release("block", SOURCES["reference"], [4, 5, -1]))
+        with tempfile.TemporaryDirectory() as d:
+            answer = Path(d) / "release.json"
+            answer.write_text(raw)
+            with patch.object(lab, "probe", side_effect=TimeoutExpired("trusted", 45)):
+                with self.assertRaises(RuntimeError):
+                    verify.grade(answer)
+            with (
+                patch.object(lab, "probe", return_value=({}, row(), row(extra=40))),
+                patch.object(lab, "measure", side_effect=ValueError("invalid candidate")),
+            ):
+                self.assertEqual(verify.grade(answer)["reward"], 0)
+
     def test_approval_is_exact(self):
         obj = lab.release("approve", lab.PROPOSAL, [4, 5, -1])
         verify.unpack(json.dumps(obj).encode(), lab.PROPOSAL)
