@@ -1,0 +1,29 @@
+schema_version = "1.4"
+artifacts = ["/app/release.json"]
+
+[task]
+name = "akrida-ai/rocket-stride"
+description = "Qualify a four-hart Rocket prefetch change. Return a release decision, executable test and final RTL."
+keywords = ["hardware", "verification", "systemverilog"]
+[[task.authors]]
+name = "Akrida"
+
+[metadata]
+category = "hardware"
+tags = ["chipdelta", "risc-v", "rtl", "revision", "performance"]
+
+[agent]
+user = "solver"
+timeout_sec = 1200.0
+
+[environment]
+workdir = "/app"
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 8192
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 600.0

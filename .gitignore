@@ -1,0 +1,10 @@
+.build/
+.venv/
+.env*
+__pycache__/
+*.py[cod]
+*.vcd
+.DS_Store
+jobs/
+trials/
+.ruff_cache/

@@ -1,0 +1,11 @@
+[dataset]
+name = "akrida-ai/chipdelta"
+description = "Can an agent improve a working chip design without breaking its existing guarantees?"
+keywords = ["hardware", "verification", "agents"]
+
+[[dataset.authors]]
+name = "Akrida"
+
+[[tasks]]
+name = "akrida-ai/rocket-stride"
+digest = "sha256:70bcd25a8a245066d66256f080a09266ac6e63b65661856531a73099043b53c1"
